@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XUSCHINESE Radical Master 100</title>
+    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+    <style>
+        :root {
+            --deep-blue: #0d47a1;
+            --bg-blue: #e3f2fd;
+            --pinyin: #d32f2f;
+            --kaiti: "Kaiti", "楷体", "STKaiti", serif;
+            --accent: #1976d2;
+        }
+
+        body { 
+            margin: 0; 
+            background-color: #bbdefb; /* 更蓝的背景 */
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 遍布背景的水印 */
+        .watermark-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; 
+            pointer-events: none;
+            overflow: hidden;
+            background: 
+                linear-gradient(rgba(227, 242, 253, 0.8), rgba(187, 222, 251, 0.8)),
+                url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='50%25' y='50%25' font-size='20' fill='rgba(0,0,0,0.04)' font-family='Arial' text-anchor='middle' transform='rotate(-35, 100, 100)'%3EXUSCHINESE%3C/text%3E%3C/svg%3E");
+            background-repeat: repeat;
+        }
+
+        nav { display: none; background: white; width: 100%; padding: 10px; justify-content: center; gap: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+
+        #cover { position: fixed; inset: 0; background: linear-gradient(135deg, #0d47a1, #1565c0); color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; text-align: center; }
+
+        .mode-section { display: none; width: 100%; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; z-index: 1; }
+
+        /* Card Styles */
+        .card-box { width: 340px; height: 500px; perspective: 1000px; margin-top: 10px; }
+        .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s; cursor: pointer; }
+        .card-inner.flipped { transform: rotateY(180deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 20px; background: white; padding: 20px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: none; z-index: 2; }
+        .card-back { transform: rotateY(180deg); background: #fdfdfd; justify-content: flex-start; }
+
+        .writer-container { width: 160px; height: 160px; margin: 10px 0; opacity: 0; transition: opacity 0.3s; }
+        .pinyin-label { color: var(--pinyin); font-weight: bold; font-size: 18px; }
+        .radical-name { font-family: var(--kaiti); font-size: 32px; margin-top: 5px; }
+
+        .origin-row { display: flex; align-items: center; gap: 20px; margin: 5px 0; }
+        .big-char { font-family: var(--kaiti); font-size: 55px; line-height: 1; }
+        .origin-desc { font-size: 13px; color: #555; text-align: center; margin-bottom: 10px; padding: 0 10px; line-height: 1.4; }
+
+        .example-area { width: 100%; border-top: 1px solid #f0f0f0; padding-top: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .ex-pinyin { color: var(--pinyin); font-weight: bold; font-size: 18px; }
+        .ex-char { font-family: var(--kaiti); font-size: 50px; margin: 2px 0; }
+        .ex-eng { color: #888; font-size: 15px; }
+
+        /* UI Elements */
+        .btn { padding: 12px 25px; border-radius: 30px; border: none; cursor: pointer; font-weight: bold; transition: 0.2s; margin: 5px; font-size: 0.95rem; }
+        .btn-white { background: white; color: var(--accent); }
+        .audio-btn { background: #eee; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-top: 5px; font-size: 18px; }
+
+        #timer-wrap { width: 100%; max-width: 360px; height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; margin-bottom: 20px; }
+        #timer-run { width: 100%; height: 100%; background: #d32f2f; border-radius: 4px; }
+
+        .quiz-option { width: 100%; max-width: 380px; padding: 16px; background: white; border: 1px solid #ddd; border-radius: 15px; margin: 6px 0; cursor: pointer; font-size: 1.1rem; text-align: left; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .quiz-option:hover { border-color: var(--accent); background: #f1f8ff; transform: scale(1.02); }
+
+        .list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; width: 100%; max-width: 900px; padding-bottom: 40px; }
+        .list-card { background: white; padding: 20px; border-radius: 15px; text-align: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<div class="watermark-bg"></div>
+
+<div id="cover">
+    <h1 style="font-size: 3.8rem; margin: 0;">Radical Master 🏮</h1>
+    <p style="font-size: 1.4rem; margin: 15px 0 40px; opacity: 0.9;">Professional 100 Radicals Course</p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; max-width: 80%;">
+        <button class="btn btn-white" onclick="toMode('card')">🃏 Flashcards</button>
+        <button class="btn btn-white" onclick="toMode('rush')">⚡ Rush (30s)</button>
+        <button class="btn btn-white" onclick="toMode('quiz')">✍️ Quiz Challenge</button>
+        <button class="btn btn-white" onclick="toMode('list')">📋 Full List</button>
+    </div>
+</div>
+
+<nav id="navbar">
+    <button class="btn" onclick="location.reload()" style="background:#eee">🏠 Home</button>
+    <button class="btn" onclick="toMode('card')">🃏 Card</button>
+    <button class="btn" onclick="toMode('rush')">⚡ Rush</button>
+    <button class="btn" onclick="toMode('quiz')">✍️ Quiz</button>
+    <button class="btn" onclick="toMode('list')">📋 List</button>
+</nav>
+
+<div id="card-mode" class="mode-section">
+    <div class="card-box">
+        <div class="card-inner" id="card-inner" onclick="this.classList.toggle('flipped')">
+            <div class="card-face" id="cf"></div>
+            <div class="card-face card-back" id="cb"></div>
+        </div>
+    </div>
+    <div style="margin-top: 30px;">
+        <button class="btn" onclick="changeIdx(-1, event)" style="background:white; border:1px solid #ccc;">PREVIOUS</button>
+        <button class="btn" onclick="changeIdx(1, event)" style="background:var(--accent); color:white;">NEXT RADICAL</button>
+    </div>
+</div>
+
+<div id="rush-mode" class="mode-section">
+    <div id="timer-wrap"><div id="timer-run"></div></div>
+    <h2 id="rush-q" style="color: #0d47a1;"></h2>
+    <div id="rush-ops" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+    <p id="rush-stat" style="font-weight:bold; font-size:1.2rem; margin-top:20px;"></p>
+</div>
+
+<div id="quiz-mode" class="mode-section">
+    <div id="quiz-progress" style="margin-bottom:15px; font-weight:bold; color:var(--accent);"></div>
+    <h2 id="quiz-q" style="text-align:center; margin-top:0;"></h2>
+    <div id="quiz-ops" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+</div>
+
+<div id="list-mode" class="mode-section">
+    <div class="list-grid" id="list-grid"></div>
+</div>
+
+<script>
+// 100个完整部首硬编码数据 (Hard-coded 100 Radicals)
+const radicals = [
+    {r:"氵", name:"三点水", np:"sāndiǎnshuǐ", p:"shuǐ", orig:"水", desc:"Derived from water ripples.", m:"Water", e:"💧", ex:"海", exp:"hǎi", exen:"Ocean"},
+    {r:"亻", name:"单人旁", np:"dānrénpáng", p:"rén", orig:"人", desc:"Standing person profile.", m:"Person", e:"👤", ex:"他", exp:"tā", exen:"He / Him"},
+    {r:"扌", name:"提手旁", np:"tíshǒupáng", p:"shǒu", orig:"手", desc:"A hand reaching to grab.", m:"Hand", e:"✋", ex:"打", exp:"dǎ", exen:"Hit / Play"},
+    {r:"口", name:"口字旁", np:"kǒuzìpáng", p:"kǒu", orig:"口", desc:"An open human mouth.", m:"Mouth", e:"👄", ex:"吃", exp:"chī", exen:"Eat"},
+    {r:"忄", name:"竖心旁", np:"shùxīnpáng", p:"xīn", orig:"心", desc:"The heart shown vertically.", m:"Heart", e:"❤️", ex:"快", exp:"kuài", exen:"Fast / Happy"},
+    {r:"纟", name:"绞丝旁", np:"jiǎosīpáng", p:"sī", orig:"糸", desc:"Silk threads bound together.", m:"Silk", e:"🧶", ex:"红", exp:"hóng", exen:"Red"},
+    {r:"讠", name:"言字旁", np:"yánzìpáng", p:"yán", orig:"言", desc:"Words coming from a mouth.", m:"Speech", e:"💬", ex:"说", exp:"shuō", exen:"Speak / Say"},
+    {r:"火", name:"火字旁", np:"huǒzìpáng", p:"huǒ", orig:"火", desc:"Rising flames of fire.", m:"Fire", e:"🔥", ex:"灯", exp:"dēng", exen:"Lamp"},
+    {r:"木", name:"木字旁", np:"mùzìpáng", p:"mù", orig:"木", desc:"A tree with branches/roots.", m:"Wood", e:"🌳", ex:"树", exp:"shù", exen:"Tree"},
+    {r:"艹", name:"草字头", np:"cǎozìtóu", p:"cǎo", orig:"艸", desc:"Sprouts of grass.", m:"Grass", e:"🌱", ex:"花", exp:"huā", exen:"Flower"},
+    {r:"辶", name:"走之儿", np:"zǒuzhīér", p:"chuò", orig:"辵", desc:"A foot walking on a path.", m:"Walk", e:"🚶", ex:"进", exp:"jìn", exen:"Enter"},
+    {r:"宀", name:"宝盖头", np:"bǎogàitóu", p:"mián", orig:"宀", desc:"A roof covering a home.", m:"Roof", e:"🏠", ex:"家", exp:"jiā", exen:"Home"},
+    {r:"女", name:"女字旁", np:"nǚzìpáng", p:"nǚ", orig:"女", desc:"A kneeling woman.", m:"Woman", e:"👩", ex:"妈", exp:"mā", exen:"Mother"},
+    {r:"日", name:"日字旁", np:"rìzìpáng", p:"rì", orig:"日", desc:"The sun with a dot inside.", m:"Sun", e:"☀️", ex:"明", exp:"míng", exen:"Bright"},
+    {r:"月", name:"月字旁", np:"yuèzìpáng", p:"yuè", orig:"月", desc:"Crescent moon or flesh.", m:"Moon/Body", e:"🌙", ex:"肚", exp:"dù", exen:"Belly"},
+    {r:"土", name:"提土旁", np:"títǔpáng", p:"tǔ", orig:"土", desc:"Earth or soil on ground.", m:"Earth", e:"🌱", ex:"地", exp:"dì", exen:"Ground"},
+    {r:"目", name:"目字旁", np:"mùzìpáng", p:"mù", orig:"目", desc:"An eye with its pupil.", m:"Eye", e:"👁️", ex:"看", exp:"kàn", exen:"Look / See"},
+    {r:"饣", name:"食字旁", np:"shízìpáng", p:"shí", orig:"食", desc:"A vessel containing food.", m:"Food", e:"🍚", ex:"饭", exp:"fàn", exen:"Meal"},
+    {r:"足", name:"足字旁", np:"zúzìpáng", p:"zú", orig:"足", desc:"A foot and lower leg.", m:"Foot", e:"👣", ex:"跑", exp:"pǎo", exen:"Run"},
+    {r:"王", name:"王字旁", np:"wángzìpáng", p:"wáng", orig:"玉", desc:"Jade stones on a string.", m:"Jade", e:"💎", ex:"玩", exp:"wán", exen:"Play"},
+    {r:"犭", name:"反犬旁", np:"fǎnquǎnpáng", p:"quǎn", orig:"犬", desc:"A dog standing on its hind legs.", m:"Animal", e:"🐕", ex:"狗", exp:"gǒu", exen:"Dog"},
+    {r:"釒", name:"金字旁", np:"jīnzìpáng", p:"jīn", orig:"金", desc:"Metals found in the earth.", m:"Metal", e:"🪙", ex:"钱", exp:"qián", exen:"Money"},
+    {r:"禾", name:"禾木旁", np:"hémùpáng", p:"hé", orig:"禾", desc:"A stalk of grain or cereal.", m:"Grain", e:"🌾", ex:"秋", exp:"qiū", exen:"Autumn"},
+    {r:"广", name:"广字旁", np:"guǎngzìpáng", p:"guǎng", orig:"广", desc:"A large shelter or hall.", m:"Shelter", e:"🏢", ex:"店", exp:"diàn", exen:"Shop"},
+    {r:"疒", name:"病字头", np:"bìngzìtóu", p:"nè", orig:"疒", desc:"A sick person leaning.", m:"Sickness", e:"🤒", ex:"病", exp:"bìng", exen:"Illness"},
+    {r:"衤", name:"衣字旁", np:"yīzìpáng", p:"yī", orig:"衣", desc:"Upper garment or clothing.", m:"Clothing", e:"👕", ex:"裤", exp:"kù", exen:"Pants"},
+    {r:"礻", name:"示字旁", np:"shìzìpáng", p:"shì", orig:"示", desc:"Altar for ancestral worship.", m:"Spirit", e:"🙏", ex:"福", exp:"fú", exen:"Blessing"},
+    {r:"耳", name:"耳字旁", np:"ěrzìpáng", p:"ěr", orig:"耳", desc:"The ear pictograph.", m:"Ear", e:"👂", ex:"闻", exp:"wén", exen:"Hear"},
+    {r:"贝", name:"贝字旁", np:"bèizìpáng", p:"bèi", orig:"贝", desc:"Shells used as currency.", m:"Money", e:"🐚", ex:"贵", exp:"guì", exen:"Expensive"},
+    {r:"攵", name:"反文旁", np:"fǎnwénpáng", p:"pū", orig:"攴", desc:"A hand hitting with a stick.", m:"Action", e:"🔨", ex:"改", exp:"gǎi", exen:"Change"},
+    {r:"走", name:"走字旁", np:"zǒuzìpáng", p:"zǒu", orig:"走", desc:"A person running/walking.", m:"Run", e:"🏃", ex:"赶", exp:"gǎn", exen:"Catch up"},
+    {r:"巾", name:"巾字旁", np:"jīnzìpáng", p:"jīn", orig:"巾", desc:"A piece of hanging cloth.", m:"Cloth", e:"🧣", ex:"帮", exp:"bāng", exen:"Help"},
+    {r:"山", name:"山字旁", np:"shānzìpáng", p:"shān", orig:"山", desc:"Three mountain peaks.", m:"Mountain", e:"⛰️", ex:"岭", exp:"lǐng", exen:"Ridge"},
+    {r:"彳", name:"双人旁", np:"shuāngrénpáng", p:"chì", orig:"彳", desc:"Steps of a left foot.", m:"Step", e:"👣", ex:"很", exp:"hěn", exen:"Very"},
+    {r:"方", name:"方字旁", np:"fāngzìpáng", p:"fāng", orig:"方", desc:"Two boats tied together.", m:"Square", e:"⬛", ex:"放", exp:"fàng", exen:"Put"},
+    {r:"牜", name:"牛字旁", np:"niúzìpáng", p:"niú", orig:"牛", desc:"The head of an ox.", m:"Ox", e:"🐂", ex:"物", exp:"wù", exen:"Thing"},
+    {r:"欠", name:"欠字旁", np:"qiànzìpáng", p:"qiàn", orig:"欠", desc:"A person yawning.", m:"Owe", e:"🥱", ex:"歌", exp:"gē", exen:"Song"},
+    {r:"止", name:"止字旁", np:"zhǐzìpáng", p:"zhǐ", orig:"止", desc:"A footprint meaning stop.", m:"Stop", e:"🛑", ex:"此", exp:"cǐ", exen:"This"},
+    {r:"歹", name:"歹字旁", np:"dǎizìpáng", p:"ě", orig:"歹", desc:"Fragment of a bone.", m:"Bad/Death", e:"☠️", ex:"死", exp:"sǐ", exen:"Die"},
+    {r:"殳", name:"殳字旁", np:"shūzìpáng", p:"shū", orig:"殳", desc:"A hand holding a weapon.", m:"Weapon", e:"⚔️", ex:"段", exp:"duàn", exen:"Section"},
+    {r:"比", name:"比字旁", np:"bǐzìpáng", p:"bǐ", orig:"比", desc:"Two people standing together.", m:"Compare", e:"⚖️", ex:"毕", exp:"bì", exen:"Finish"},
+    {r:"爪", name:"爪字头", np:"zhuǎzìtóu", p:"zhǎo", orig:"爪", desc:"A bird's claw reaching down.", m:"Claw", e:"🦅", ex:"爱", exp:"ài", exen:"Love"},
+    {r:"父", name:"父字头", np:"fùzìtóu", p:"fù", orig:"父", desc:"Hand holding a stone tool.", m:"Father", e:"👨", ex:"爸", exp:"bà", exen:"Dad"},
+    {r:"片", name:"片字旁", np:"piànzìpáng", p:"piàn", orig:"片", desc:"A split half of a log.", m:"Slice", e:"🍕", ex:"版", exp:"bǎn", exen:"Edition"},
+    {r:"牙", name:"牙字旁", np:"yázìpáng", p:"yá", orig:"牙", desc:"Interlocking molars/teeth.", m:"Tooth", e:"🦷", ex:"邪", exp:"xié", exen:"Evil"},
+    {r:"牛", name:"牛字旁", np:"niúzìpáng", p:"niú", orig:"牛", desc:"The horns and face of a cow.", m:"Cow", e:"🐮", ex:"牧", exp:"mù", exen:"Herd"},
+    {r:"犬", name:"犬字旁", np:"quǎnzìpáng", p:"quǎn", orig:"犬", desc:"A sitting dog.", m:"Dog", e:"🐶", ex:"伏", exp:"fú", exen:"Crouch"},
+    {r:"玄", name:"玄字旁", np:"xuánzìpáng", p:"xuán", orig:"玄", desc:"Dyed silk threads.", m:"Dark", e:"🌌", ex:"率", exp:"lǜ", exen:"Rate"},
+    {r:"玉", name:"玉字旁", np:"yùzìpáng", p:"yù", orig:"玉", desc:"Jade stones on a cord.", m:"Jade", e:"📿", ex:"璧", exp:"bì", exen:"Jade disk"},
+    {r:"瓜", name:"瓜字旁", np:"guāzìpáng", p:"guā", orig:"瓜", desc:"Melons on a vine.", m:"Melon", e:"🍉", ex:"瓢", exp:"piáo", exen:"Ladle"},
+    {r:"瓦", name:"瓦字旁", np:"wǎzìpáng", p:"wǎ", orig:"瓦", desc:"Interlocking pottery tiles.", m:"Tile", e:"🏠", ex:"瓶", exp:"píng", exen:"Bottle"},
+    {r:"甘", name:"甘字旁", np:"gānzìpáng", p:"gān", orig:"甘", desc:"Something sweet in mouth.", m:"Sweet", e:"🍬", ex:"某", exp:"mǒu", exen:"Certain"},
+    {r:"生", name:"生字旁", np:"shēngzìpáng", p:"shēng", orig:"生", desc:"A plant growing from soil.", m:"Life", e:"🐣", ex:"产", exp:"chǎn", exen:"Produce"},
+    {r:"用", name:"用字旁", np:"yòngzìpáng", p:"yòng", orig:"用", desc:"A fence or tool used.", m:"Use", e:"🛠️", ex:"甩", exp:"shuǎi", exen:"Fling"},
+    {r:"田", name:"田字旁", np:"tiánzìpáng", p:"tián", orig:"田", desc:"A gridded farm field.", m:"Field", e:"🚜", ex:"男", exp:"nán", exen:"Male"},
+    {r:"疋", name:"疋字旁", np:"pǐzìpáng", p:"pǐ", orig:"疋", desc:"A whole bolt of cloth.", m:"Bolt", e:"📏", ex:"疏", exp:"shū", exen:"Sparse"},
+    {r:"疒", name:"病字头", np:"bìngzìtóu", p:"nè", orig:"疒", desc:"Sickness on a bed.", m:"Sick", e:"💊", ex:"疼", exp:"téng", exen:"Pain"},
+    {r:"癶", name:"登字头", np:"dēngzìtóu", p:"bō", orig:"癶", desc:"Two feet climbing up.", m:"Step", e:"🧗", ex:"登", exp:"dēng", exen:"Climb"},
+    {r:"白", name:"白字旁", np:"báizìpáng", p:"bái", orig:"白", desc:"Sunrise or a white seed.", m:"White", e:"⚪", ex:"百", exp:"bǎi", exen:"Hundred"},
+    {r:"皮", name:"皮字旁", np:"pízìpáng", p:"pí", orig:"皮", desc:"A hand peeling skin.", m:"Skin", e:"🧴", ex:"皱", exp:"zhòu", exen:"Wrinkle"},
+    {r:"皿", name:"皿字底", np:"mǐnzìdǐ", p:"mǐn", orig:"皿", desc:"A wide water bowl.", m:"Dish", e:"🥣", ex:"盆", exp:"pén", exen:"Basin"},
+    {r:"矢", name:"矢字旁", np:"shǐzìpáng", p:"shǐ", orig:"矢", desc:"A sharp flying arrow.", m:"Arrow", e:"🏹", ex:"知", exp:"zhī", exen:"Know"},
+    {r:"石", name:"石字旁", np:"shízìpáng", p:"shí", orig:"石", desc:"Rock under a cliff.", m:"Stone", e:"🪨", ex:"研", exp:"yán", exen:"Grind"},
+    {r:"示", name:"示字旁", np:"shìzìpáng", p:"shì", orig:"示", desc:"Altar of spirits.", m:"Spirit", e:"✨", ex:"票", exp:"piào", exen:"Ticket"},
+    {r:"禸", name:"禹字头", np:"yǔzìtóu", p:"róu", orig:"禸", desc:"Footprint of a beast.", m:"Beast", e:"🐾", ex:"离", exp:"lí", exen:"Away"},
+    {r:"禾", name:"禾木旁", np:"hémùpáng", p:"hé", orig:"禾", desc:"Rice/grain plant.", m:"Grain", e:"🌾", ex:"秒", exp:"miǎo", exen:"Second"},
+    {r:"穴", name:"穴宝盖", np:"xuébǎogài", p:"xuè", orig:"穴", desc:"A cave dwelling.", m:"Cave", e:"🕳️", ex:"空", exp:"kōng", exen:"Empty"},
+    {r:"立", name:"立字旁", np:"lìzìpáng", p:"lì", orig:"立", desc:"A person standing tall.", m:"Stand", e:"🧍", ex:"站", exp:"zhàn", exen:"Station"},
+    {r:"竹", name:"竹字头", np:"zhúzìtóu", p:"zhú", orig:"竹", desc:"Leaves of bamboo.", m:"Bamboo", e:"🎋", ex:"等", exp:"děng", exen:"Wait"},
+    {r:"米", name:"米字旁", np:"mǐzìpáng", p:"mǐ", orig:"米", desc:"Grains of rice.", m:"Rice", e:"🍚", ex:"粉", exp:"fěn", exen:"Powder"},
+    {r:"糸", name:"绞丝旁", np:"jiǎosīpáng", p:"mì", orig:"糸", desc:"Twisted silk fibers.", m:"Silk", e:"🧵", ex:"素", exp:"sù", exen:"Plain"},
+    {r:"缶", name:"缶字旁", np:"fǒuzìpáng", p:"fǒu", orig:"缶", desc:"Pottery jar.", m:"Jar", e:"🏺", ex:"缺", exp:"quē", exen:"Lack"},
+    {r:"网", name:"网字头", np:"wǎngzìtóu", p:"wǎng", orig:"网", desc:"A fishing net.", m:"Net", e:"🕸️", ex:"罗", exp:"luó", exen:"Gather"},
+    {r:"羊", name:"羊字旁", np:"yángzìpáng", p:"yáng", orig:"羊", desc:"Horns of a sheep.", m:"Sheep", e:"🐑", ex:"美", exp:"měi", exen:"Beautiful"},
+    {r:"羽", name:"羽字旁", np:"yǔzìpáng", p:"yǔ", orig:"羽", desc:"Feathers of a wing.", m:"Feather", e:"🪶", ex:"翁", exp:"wēng", exen:"Old man"},
+    {r:"老", name:"老字头", np:"lǎozìtóu", p:"lǎo", orig:"老", desc:"Old man with hair and cane.", m:"Old", e:"👴", ex:"考", exp:"kǎo", exen:"Test"},
+    {r:"而", name:"而字旁", np:"érzìpáng", p:"ér", orig:"而", desc:"Long facial beard.", m:"And/Yet", e:"🧔", ex:"耍", exp:"shuǎ", exen:"Play"},
+    {r:"耒", name:"耒字旁", np:"lěizìpáng", p:"lěi", orig:"耒", desc:"Wooden plow tool.", m:"Plow", e:"🚜", ex:"耕", exp:"gēng", exen:"Farm"},
+    {r:"耳", name:"耳字旁", np:"ěrzìpáng", p:"ěr", orig:"耳", desc:"Human ear shape.", m:"Ear", e:"👂", ex:"聪", exp:"cōng", exen:"Smart"},
+    {r:"聿", name:"聿字旁", np:"yùzìpáng", p:"yù", orig:"聿", desc:"Hand holding a brush.", m:"Brush", e:"🖌️", ex:"肃", exp:"sù", exen:"Solemn"},
+    {r:"肉", name:"肉字旁", np:"ròuzìpáng", p:"ròu", orig:"肉", desc:"A slice of meat.", m:"Meat", e:"🥩", ex:"腐", exp:"fǔ", exen:"Rotten"},
+    {r:"臣", name:"臣字旁", np:"chénzìpáng", p:"chén", orig:"臣", desc:"Eye looking down.", m:"Minister", e:"🤵", ex:"卧", exp:"wò", exen:"Lie down"},
+    {r:"自", name:"自字旁", np:"zìzìpáng", p:"zì", orig:"自", desc:"Human nose.", m:"Self", e:"👃", ex:"臭", exp:"chòu", exen:"Smell"},
+    {r:"至", name:"至字旁", np:"zhìzìpáng", p:"zhì", orig:"至", desc:"Arrow hitting ground.", m:"Arrive", e:"📍", ex:"致", exp:"zhì", exen:"Cause"},
+    {r:"臼", name:"臼字旁", np:"jiùzìpáng", p:"jiù", orig:"臼", desc:"Stone mortar for grinding.", m:"Mortar", e:"🥣", ex:"舅", exp:"jiù", exen:"Uncle"},
+    {r:"舌", name:"舌字旁", np:"shézìpáng", p:"shé", orig:"舌", desc:"Tongue from mouth.", m:"Tongue", e:"👅", ex:"辞", exp:"cí", exen:"Goodbye"},
+    {r:"舟", name:"舟字旁", np:"zhōuzìpáng", p:"zhōu", orig:"舟", desc:"Small rowing boat.", m:"Boat", e:"⛵", ex:"般", exp:"bān", exen:"Sort"},
+    {r:"艮", name:"艮字旁", np:"gènzìpáng", p:"gèn", orig:"艮", desc:"Person looking back.", m:"Tough", e:"🧱", ex:"艰", exp:"jiān", exen:"Hard"},
+    {r:"色", name:"色字旁", np:"sèzìpáng", p:"sè", orig:"色", desc:"Two people embracing.", m:"Color", e:"🌈", ex:"艳", exp:"yàn", exen:"Bright"},
+    {r:"艸", name:"草字头", np:"cǎozìtóu", p:"cǎo", orig:"艸", desc:"Pairs of grass.", m:"Grass", e:"🌿", ex:"艺", exp:"yì", exen:"Art"},
+    {r:"虍", name:"虎字头", np:"hǔzìtóu", p:"hū", orig:"虍", desc:"Skin of a tiger.", m:"Tiger", e:"🐯", ex:"虚", exp:"xū", exen:"Empty"},
+    {r:"虫", name:"虫字旁", np:"chóngzìpáng", p:"chóng", orig:"虫", desc:"A snake or insect.", m:"Insect", e:"🐛", ex:"蛇", exp:"shé", exen:"Snake"},
+    {r:"血", name:"血字旁", np:"xuèzìpáng", p:"xuè", orig:"血", desc:"Blood in a dish.", m:"Blood", e:"🩸", ex:"衅", exp:"xìn", exen:"Feud"},
+    {r:"行", name:"行字旁", np:"xíngzìpáng", p:"xíng", orig:"行", desc:"A crossroad path.", m:"Go", e:"🚶", ex:"衍", exp:"yǎn", exen:"Develop"},
+    {r:"衣", name:"衣字旁", np:"yīzìpáng", p:"yī", orig:"衣", desc:"Upper clothing.", m:"Clothes", e:"👗", ex:"衬", exp:"chèn", exen:"Shirt"},
+    {r:"襾", name:"西字旁", np:"xīzìpáng", p:"yà", orig:"襾", desc:"A cover or lid.", m:"Cover", e:"📦", ex:"覆", exp:"fù", exen:"Cover"},
+    {r:"见", name:"见字旁", np:"jiànzìpáng", p:"jiàn", orig:"见", desc:"A person with big eye.", m:"See", e:"👀", ex:"觉", exp:"jué", exen:"Feel"},
+    {r:"角", name:"角字旁", np:"jiǎozìpáng", p:"jiǎo", orig:"角", desc:"Animal horn with lines.", m:"Horn", e:"📯", ex:"解", exp:"jiě", exen:"Solve"},
+    {r:"言", name:"言字旁", np:"yánzìpáng", p:"yán", orig:"言", desc:"Speech in mouth.", m:"Speech", e:"🗣️", ex:"誊", exp:"téng", exen:"Copy"},
+    {r:"谷", name:"谷字旁", np:"gǔzìpáng", p:"gǔ", orig:"谷", desc:"Water from cave.", m:"Valley", e:"⛰️", ex:"豁", exp:"huò", exen:"Open"}
+];
+
+let curIdx = 0, hWriter = null, rTimer = null, rLeft = 30, rScore = 0, qCount = 0;
+
+function toMode(m) {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('navbar').style.display = 'flex';
+    document.querySelectorAll('.mode-section').forEach(s => s.style.display = 'none');
+    document.getElementById(m + '-mode').style.display = 'flex';
+    clearInterval(rTimer);
+    if(m === 'card') renderCard();
+    if(m === 'list') renderList();
+    if(m === 'quiz') { qCount = 0; nextQuiz(); }
+    if(m === 'rush') startRush();
+}
+
+function renderCard() {
+    const it = radicals[curIdx];
+    document.getElementById('card-inner').classList.remove('flipped');
+    document.getElementById('cf').innerHTML = `<div id="writer-target" class="writer-container"></div><div class="pinyin-label">${it.np}</div><div class="radical-name">${it.name}</div><button class="audio-btn" onclick="say('${it.name}', event)">🔊</button>`;
+    document.getElementById('cb').innerHTML = `<div class="pinyin-label" style="font-size:20px">${it.p}</div><div class="origin-row"><div class="origin-item"><span>Origin</span><div class="big-char">${it.orig}</div></div><div style="font-size:20px; color:#ccc">→</div><div class="origin-item"><span>Radical</span><div class="big-char" style="color:var(--accent)">${it.r}</div></div></div><button class="audio-btn" style="margin-top:-5px; margin-bottom:5px" onclick="say('${it.name}', event)">🔊</button><div class="origin-desc">${it.desc}</div><div class="example-area"><div class="ex-pinyin">${it.exp}</div><div class="ex-char">${it.ex}</div><div class="ex-eng">${it.exen}</div><button class="audio-btn" onclick="say('${it.ex}', event)">🔊</button></div>`;
+    
+    if(hWriter) hWriter = null;
+    const target = document.getElementById('writer-target');
+    target.style.opacity = '0';
+    setTimeout(() => {
+        target.innerHTML = '';
+        hWriter = HanziWriter.create('writer-target', it.r, { width: 160, height: 160, padding: 0, strokeColor: '#1976d2' });
+        target.style.opacity = '1';
+        hWriter.animateCharacter();
+    }, 60);
+}
+
+function changeIdx(d, e) { e.stopPropagation(); curIdx = (curIdx + d + radicals.length) % radicals.length; renderCard(); }
+
+function nextQuiz() {
+    if(qCount >= 5) { praise(); qCount = 0; }
+    qCount++;
+    document.getElementById('quiz-progress').innerText = `Question ${qCount} / 5`;
+    const isA = Math.random() > 0.5;
+    const correct = radicals[Math.floor(Math.random()*radicals.length)];
+    const opts = genOpts(correct);
+    const box = document.getElementById('quiz-ops');
+    box.innerHTML = '';
+    document.getElementById('quiz-q').innerText = isA ? `Meaning of radical: ${correct.r}?` : `The radical in "${correct.ex}" means:`;
+    opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'quiz-option';
+        b.innerText = `${o.e} (${o.m})`;
+        b.onclick = () => { if(o === correct) { sfx(true); nextQuiz(); } else { sfx(false); } };
+        box.appendChild(b);
+    });
+}
+
+function startRush() {
+    rLeft = 30; rScore = 0;
+    updateRush();
+    rTimer = setInterval(() => {
+        rLeft -= 0.1; updateRush();
+        if(rLeft <= 0) { clearInterval(rTimer); praise(); alert(`Time's up! Total: ${rScore}`); }
+    }, 100);
+    nextRush();
+}
+
+function updateRush() {
+    document.getElementById('timer-run').style.width = (rLeft/30*100) + '%';
+    document.getElementById('rush-stat').innerText = `Score: ${rScore}`;
+}
+
+function nextRush() {
+    const c = radicals[Math.floor(Math.random()*radicals.length)];
+    const opts = genOpts(c);
+    document.getElementById('rush-q').innerText = `What does ${c.r} mean?`;
+    const b = document.getElementById('rush-ops'); b.innerHTML = '';
+    opts.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option'; btn.innerText = o.m;
+        btn.onclick = () => { if(o === c) { rScore++; sfx(true); nextRush(); } else { rLeft -= 1.5; sfx(false); } };
+        b.appendChild(btn);
+    });
+}
+
+function genOpts(c) {
+    let p = [c];
+    while(p.length < 4) {
+        let r = radicals[Math.floor(Math.random()*radicals.length)];
+        if(!p.find(x => x.m === r.m)) p.push(r);
+    }
+    return p.sort(() => Math.random() - 0.5);
+}
+
+function renderList() {
+    const g = document.getElementById('list-grid'); g.innerHTML = '';
+    radicals.forEach((it, i) => {
+        const d = document.createElement('div');
+        d.className = 'list-card';
+        d.innerHTML = `<div class="pinyin-label" style="font-size:12px">${it.p}</div><div style="font-family:var(--kaiti); font-size:28px">${it.r}</div><div style="font-size:11px">${it.name}</div>`;
+        d.onclick = () => { curIdx = i; toMode('card'); };
+        g.appendChild(d);
+    });
+}
+
+function sfx(c) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.setValueAtTime(c ? 800 : 200, ctx.currentTime);
+    g.gain.setValueAtTime(0.1, ctx.currentTime);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.1);
+    o.stop(ctx.currentTime + 0.1);
+}
+
+function say(t, e) { if(e) e.stopPropagation(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; window.speechSynthesis.speak(u); }
+
+function praise() {
+    const ms = ["真棒！全部正确！", "太厉害了，你是部首天才！", "做得很出色，继续保持！"];
+    say(ms[Math.floor(Math.random()*ms.length)]);
+}
+</script>
+</body>
+</html>

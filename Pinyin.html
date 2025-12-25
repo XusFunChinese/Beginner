@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinyin Master</title>
+    <meta name="description" content="Complete Chinese Pinyin learning system with initials, finals, spelling rules, and listening practice">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #dc2626;
+            --primary-light: #ef4444;
+            --secondary: #f59e0b;
+            --bg-dark: #0f0f1a;
+            --bg-card: #1a1a2e;
+            --bg-hover: #252542;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --border: rgba(255,255,255,0.1);
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        /* Cover Page */
+        .cover-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: 
+                radial-gradient(ellipse at top, rgba(220,38,38,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(245,158,11,0.1) 0%, transparent 50%),
+                var(--bg-dark);
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .cover-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .cover-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+        
+        .nav-btn {
+            padding: 1.5rem 2rem;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        
+        .nav-btn-1 {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+        
+        .nav-btn-2 {
+            background: linear-gradient(135deg, var(--secondary) 0%, #fbbf24 100%);
+            color: #1a1a2e;
+        }
+        
+        .nav-btn-3 {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+            color: white;
+        }
+        
+        .nav-btn-icon {
+            font-size: 2rem;
+            width: 50px;
+            text-align: center;
+        }
+        
+        .nav-btn-text {
+            flex: 1;
+        }
+        
+        .nav-btn-title {
+            display: block;
+            font-size: 1.25rem;
+        }
+        
+        .nav-btn-desc {
+            display: block;
+            font-size: 0.875rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+        
+        /* Section Pages */
+        .section-page {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .section-page.active {
+            display: block;
+        }
+        
+        .section-header {
+            text-align: center;
+            padding: 2rem 0 3rem;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .back-btn:hover {
+            background: var(--bg-hover);
+            transform: translateX(-4px);
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-desc {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+        }
+        
+        /* Part 1: Phonetics */
+        .phonetic-section {
+            margin-bottom: 3rem;
+        }
+        
+        .phonetic-heading {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .phonetic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+        
+        .phonetic-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .phonetic-card:hover {
+            background: var(--bg-hover);
+            border-color: var(--primary);
+        }
+        
+        .phonetic-char {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .phonetic-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .phonetic-example {
+            font-size: 0.875rem;
+            color: var(--accent-green);
+        }
+        
+        .phonetic-meaning {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Part 2: Rules */
+        .rule-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .rule-title {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .rule-content {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .rule-examples {
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .rule-example {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .rule-example:last-child {
+            border-bottom: none;
+        }
+        
+        .rule-pinyin {
+            font-size: 1.25rem;
+            color: var(--primary);
+            font-weight: 600;
+            min-width: 80px;
+        }
+        
+        .rule-hanzi {
+            font-size: 1.25rem;
+            min-width: 40px;
+        }
+        
+        .rule-meaning {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .rule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .rule-table th, .rule-table td {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+        
+        .rule-table th {
+            background: var(--bg-hover);
+            color: var(--secondary);
+        }
+        
+        /* Part 3: Quiz */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .quiz-progress {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            min-width: 80px;
+        }
+        
+        .score-display {
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .score-correct {
+            color: var(--accent-green);
+        }
+        
+        .score-wrong {
+            color: var(--primary);
+        }
+        
+        .quiz-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .quiz-number {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        
+        .quiz-instruction {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .play-btn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            transition: all 0.3s ease;
+            font-size: 2.5rem;
+            color: white;
+        }
+        
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(220,38,38,0.5);
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .quiz-option {
+            padding: 1.25rem;
+            background: var(--bg-hover);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.25rem;
+        }
+        
+        .quiz-option:hover:not(.disabled) {
+            border-color: var(--accent-blue);
+            background: rgba(59,130,246,0.1);
+        }
+        
+        .quiz-option.selected {
+            border-color: var(--accent-blue);
+            background: rgba(59,130,246,0.2);
+        }
+        
+        .quiz-option.correct {
+            border-color: var(--accent-green);
+            background: rgba(16,185,129,0.2);
+        }
+        
+        .quiz-option.wrong {
+            border-color: var(--primary);
+            background: rgba(220,38,38,0.2);
+        }
+        
+        .quiz-option.disabled {
+            cursor: default;
+        }
+        
+        .option-hanzi {
+            display: block;
+            font-size: 1.8rem;
+            margin-top: 0.5rem;
+            color: var(--accent-green);
+        }
+        
+        .quiz-feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .quiz-feedback.correct {
+            background: rgba(16,185,129,0.2);
+            color: var(--accent-green);
+        }
+        
+        .quiz-feedback.wrong {
+            background: rgba(220,38,38,0.2);
+            color: var(--primary-light);
+        }
+        
+        .quiz-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .quiz-nav-btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-nav-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .quiz-nav-btn.primary:hover {
+            background: var(--primary-light);
+        }
+        
+        .quiz-nav-btn.secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .quiz-result {
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .result-score {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .result-text {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin: 1rem 0 2rem;
+        }
+        
+        .wrong-questions {
+            margin-top: 2rem;
+            background: var(--bg-card);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .wrong-questions h3 {
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        .wrong-list {
+            list-style: none;
+        }
+        
+        .wrong-item {
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .wrong-item button {
+            padding: 0.25rem 0.5rem;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .question-navigator {
+            margin: 1rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+        
+        .question-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            min-width: 40px;
+        }
+        
+        .question-btn:hover {
+            background: var(--bg-hover);
+        }
+        
+        .question-btn.current {
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .phonetic-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+            
+            .nav-buttons {
+                padding: 0 1rem;
+            }
+            
+            .section-page {
+                padding: 1rem;
+            }
+            
+            .back-btn {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.5rem 1rem;
+            }
+            
+            .question-navigator {
+                gap: 0.3rem;
+            }
+            
+            .question-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+                min-width: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="cover" class="cover-page">
+        <h1 class="cover-title">Pinyin Master</h1>
+        <p class="cover-subtitle">Complete Guide to Mastering Chinese Pronunciation</p>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn nav-btn-1" onclick="showSection('part1')">
+                <span class="nav-btn-icon">🔤</span>
+                <span class="nav-btn-text">
+                    <span class="nav-btn-title">Part 1: Initials & Finals</span>
+                    <span class="nav-btn-desc">Reference tables (no audio)</span>
+                </span>
+            </button>
+            
+            <button class="nav-btn nav-btn-2" onclick="showSection('part2')">
+                <span class="nav-btn-icon">📖</span>
+                <span class="nav-btn-text">
+                    <span class="nav-btn-title">Part 2: Spelling Rules</span>
+                    <span class="nav-btn-desc">Tone placement and special cases</span>
+                </span>
+            </button>
+            
+            <button class="nav-btn nav-btn-3" onclick="showSection('part3')">
+                <span class="nav-btn-icon">🎧</span>
+                <span class="nav-btn-text">
+                    <span class="nav-btn-title">Part 3: Listening Practice</span>
+                    <span class="nav-btn-desc">80 listening quiz questions</span>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <div id="part1" class="section-page">
+        <button class="back-btn" onclick="showSection('cover')">← Back</button>
+        
+        <div class="section-header">
+            <h2 class="section-title" style="color: var(--primary);">Initials & Finals</h2>
+            <p class="section-desc">Reference tables for all initials and finals (audio removed as requested)</p>
+        </div>
+        
+        <div class="phonetic-section">
+            <h3 class="phonetic-heading">📌 Initials (21)</h3>
+            <div class="phonetic-grid" id="initials-grid"></div>
+        </div>
+        
+        <div class="phonetic-section">
+            <h3 class="phonetic-heading">📌 Simple Finals</h3>
+            <div class="phonetic-grid" id="simple-finals-grid"></div>
+        </div>
+        
+        <div class="phonetic-section">
+            <h3 class="phonetic-heading">📌 Compound Finals</h3>
+            <div class="phonetic-grid" id="compound-finals-grid"></div>
+        </div>
+        
+        <div class="phonetic-section">
+            <h3 class="phonetic-heading">📌 Nasal Finals</h3>
+            <div class="phonetic-grid" id="nasal-finals-grid"></div>
+        </div>
+    </div>
+
+    <div id="part2" class="section-page">
+        <button class="back-btn" onclick="showSection('cover')">← Back</button>
+        
+        <div class="section-header">
+            <h2 class="section-title" style="color: var(--secondary);">Spelling Rules</h2>
+            <p class="section-desc">Master the correct way to write Pinyin</p>
+        </div>
+        
+        <div id="rules-content"></div>
+    </div>
+
+    <div id="part3" class="section-page">
+        <button class="back-btn" onclick="showSection('cover')">← Back</button>
+        
+        <div class="section-header">
+            <h2 class="section-title" style="color: var(--accent-blue);">Listening Practice</h2>
+            <p class="section-desc">Listen to the Chinese character(s) and choose the correct answer</p>
+        </div>
+        
+        <div class="quiz-container" id="quiz-container"></div>
+    </div>
+
+    <script>
+        // ===== Data =====
+        const initials = [
+            { pinyin: 'b', hint: 'like "b" in boy', example: '爸', meaning: 'bà (father)' },
+            { pinyin: 'p', hint: 'like "p" in pop (aspirated)', example: '怕', meaning: 'pà (afraid)' },
+            { pinyin: 'm', hint: 'like "m" in mom', example: '妈', meaning: 'mā (mother)' },
+            { pinyin: 'f', hint: 'like "f" in fun', example: '飞', meaning: 'fēi (fly)' },
+            { pinyin: 'd', hint: 'like "d" in day', example: '大', meaning: 'dà (big)' },
+            { pinyin: 't', hint: 'like "t" in top (aspirated)', example: '他', meaning: 'tā (he)' },
+            { pinyin: 'n', hint: 'like "n" in no', example: '你', meaning: 'nǐ (you)' },
+            { pinyin: 'l', hint: 'like "l" in love', example: '来', meaning: 'lái (come)' },
+            { pinyin: 'g', hint: 'like "g" in go', example: '高', meaning: 'gāo (tall)' },
+            { pinyin: 'k', hint: 'like "k" in kite (aspirated)', example: '看', meaning: 'kàn (look)' },
+            { pinyin: 'h', hint: 'like "h" in hot', example: '好', meaning: 'hǎo (good)' },
+            { pinyin: 'j', hint: 'like "j" in jeep (soft)', example: '家', meaning: 'jiā (home)' },
+            { pinyin: 'q', hint: 'like "ch" in cheese (soft)', example: '去', meaning: 'qù (go)' },
+            { pinyin: 'x', hint: 'like "sh" in she (soft)', example: '小', meaning: 'xiǎo (small)' },
+            { pinyin: 'zh', hint: 'like "j" in judge', example: '中', meaning: 'zhōng (middle)' },
+            { pinyin: 'ch', hint: 'like "ch" in church', example: '吃', meaning: 'chī (eat)' },
+            { pinyin: 'sh', hint: 'like "sh" in show', example: '是', meaning: 'shì (is)' },
+            { pinyin: 'r', hint: 'like "r" in run (retroflex)', example: '人', meaning: 'rén (person)' },
+            { pinyin: 'z', hint: 'like "ds" in beds', example: '做', meaning: 'zuò (do)' },
+            { pinyin: 'c', hint: 'like "ts" in cats', example: '次', meaning: 'cì (time)' },
+            { pinyin: 's', hint: 'like "s" in sun', example: '三', meaning: 'sān (three)' }
+        ];
+        
+        const simpleFinals = [
+            { pinyin: 'a', hint: 'like "a" in father', example: '啊', meaning: 'a (ah)' },
+            { pinyin: 'o', hint: 'like "o" in more', example: '哦', meaning: 'ó (oh)' },
+            { pinyin: 'e', hint: 'like "u" in hut', example: '饿', meaning: 'è (hungry)' },
+            { pinyin: 'i', hint: 'like "ee" in see', example: '一', meaning: 'yī (one)' },
+            { pinyin: 'u', hint: 'like "oo" in too', example: '五', meaning: 'wǔ (five)' },
+            { pinyin: 'ü', hint: 'like French "u"', example: '鱼', meaning: 'yú (fish)' },
+            { pinyin: 'er', hint: 'like "er" in her', example: '二', meaning: 'èr (two)' }
+        ];
+        
+        const compoundFinals = [
+            { pinyin: 'ai', hint: 'like "eye"', example: '爱', meaning: 'ài (love)' },
+            { pinyin: 'ei', hint: 'like "ay" in day', example: '北', meaning: 'běi (north)' },
+            { pinyin: 'ao', hint: 'like "ow" in cow', example: '好', meaning: 'hǎo (good)' },
+            { pinyin: 'ou', hint: 'like "o" in go', example: '走', meaning: 'zǒu (walk)' },
+            { pinyin: 'ia', hint: 'like "ya"', example: '家', meaning: 'jiā (home)' },
+            { pinyin: 'ie', hint: 'like "ye" in yes', example: '写', meaning: 'xiě (write)' },
+            { pinyin: 'iu', hint: 'like "yo" + "u"', example: '六', meaning: 'liù (six)' },
+            { pinyin: 'iao', hint: 'like "yow"', example: '小', meaning: 'xiǎo (small)' },
+            { pinyin: 'ua', hint: 'like "wa"', example: '花', meaning: 'huā (flower)' },
+            { pinyin: 'uo', hint: 'like "wo"', example: '说', meaning: 'shuō (speak)' },
+            { pinyin: 'ui', hint: 'like "way"', example: '水', meaning: 'shuǐ (water)' },
+            { pinyin: 'uai', hint: 'like "why"', example: '快', meaning: 'kuài (fast)' },
+            { pinyin: 'üe', hint: 'like "ü" + "eh"', example: '月', meaning: 'yuè (moon)' }
+        ];
+        
+        const nasalFinals = [
+            { pinyin: 'an', hint: 'like "an" in man', example: '安', meaning: 'ān (peace)' },
+            { pinyin: 'en', hint: 'like "en" in ten', example: '门', meaning: 'mén (door)' },
+            { pinyin: 'in', hint: 'like "een"', example: '心', meaning: 'xīn (heart)' },
+            { pinyin: 'un', hint: 'like "wen"', example: '春', meaning: 'chūn (spring)' },
+            { pinyin: 'ün', hint: 'like "ü" + "n"', example: '云', meaning: 'yún (cloud)' },
+            { pinyin: 'ang', hint: 'like "ong" in song', example: '忙', meaning: 'máng (busy)' },
+            { pinyin: 'eng', hint: 'like "ung"', example: '风', meaning: 'fēng (wind)' },
+            { pinyin: 'ing', hint: 'like "ing"', example: '听', meaning: 'tīng (listen)' },
+            { pinyin: 'ong', hint: 'like "oong"', example: '中', meaning: 'zhōng (middle)' },
+            { pinyin: 'ian', hint: 'like "yen"', example: '天', meaning: 'tiān (sky)' },
+            { pinyin: 'uan', hint: 'like "wan"', example: '万', meaning: 'wàn (ten thousand)' },
+            { pinyin: 'üan', hint: 'like "ü" + "an"', example: '元', meaning: 'yuán (yuan)' },
+            { pinyin: 'iang', hint: 'like "yang"', example: '想', meaning: 'xiǎng (think)' },
+            { pinyin: 'uang', hint: 'like "wong"', example: '王', meaning: 'wáng (king)' },
+            { pinyin: 'iong', hint: 'like "yoong"', example: '用', meaning: 'yòng (use)' }
+        ];
+        
+        const spellingRules = [
+            {
+                title: '1. Tone Mark Placement',
+                content: 'Where should the tone mark be placed? Follow these rules:',
+                rules: [
+                    '<strong>Single vowel syllable:</strong> The tone mark goes directly on the vowel. Example: lǜ (green), zhī (know), shān (mountain)',
+                    '<strong>Multiple vowel syllable:</strong> If the first letter is a medial (i, u, ü), the mark goes on the following vowel. Example: jiāo (teach), guì (expensive)',
+                    '<strong>Other cases:</strong> The mark goes on the first vowel. Example: hǎi (sea), zhǎo (look for)',
+                    '<strong>Special case:</strong> When tone is on "i", the dot is removed. Example: nǐ (not nǐ̇)'
+                ],
+                examples: [
+                    { pinyin: 'shān', hanzi: '山', meaning: 'mountain' },
+                    { pinyin: 'jiǔ', hanzi: '九', meaning: 'nine' },
+                    { pinyin: 'gěi', hanzi: '给', meaning: 'give' }
+                ]
+            },
+            {
+                title: '2. Syllables with Initials',
+                content: 'The initial is directly followed by the final with no space in between.',
+                rules: [
+                    'Standard structure: initial + final (with medial: initial + medial + final)',
+                    '<strong>Exception 1:</strong> When "uo" follows b, p, m, f, the "u" is omitted, written as bo, po, mo, fo',
+                    '<strong>Exception 2:</strong> When "ü" follows j, q, x, the two dots are omitted, written as ju, qu, xu'
+                ],
+                examples: [
+                    { pinyin: 'bān', hanzi: '班', meaning: 'class' },
+                    { pinyin: 'jiā', hanzi: '家', meaning: 'home' },
+                    { pinyin: 'xué', hanzi: '学', meaning: 'learn' }
+                ]
+            },
+            {
+                title: '3. Syllables without Initials',
+                content: 'When a syllable has no initial, special handling is required:',
+                rules: [],
+                table: [
+                    { start: 'a, o, e', rule: 'Write the final directly', examples: 'ài (love), ǒu (lotus root), ēn (grace)' },
+                    { start: 'i', rule: 'Change i to y', examples: 'yǎn (eye), yào (want), special cases: yi, yin, ying, you' },
+                    { start: 'u', rule: 'Change u to w', examples: 'wán (finish), wài (outside), special cases: wu, wen, wei' },
+                    { start: 'ü', rule: 'Change ü to yu', examples: 'yǔ (rain), yún (cloud), yuǎn (far)' }
+                ]
+            },
+            {
+                title: '4. Erhua (R-ending)',
+                content: '"儿" can be added to a final to create a retroflex sound, indicated by adding "r" at the end in pinyin:',
+                rules: [],
+                examples: [
+                    { pinyin: 'yìdiǎnr', hanzi: '一点儿', meaning: 'a little bit' },
+                    { pinyin: 'fànguǎnr', hanzi: '饭馆儿', meaning: 'restaurant' },
+                    { pinyin: 'huār', hanzi: '花儿', meaning: 'flower' }
+                ]
+            },
+            {
+                title: '5. Writing Characters vs. Words',
+                content: 'To improve readability, follow these principles when writing:',
+                rules: [
+                    'Pinyin for a multi-character word is written together without spaces',
+                    'Capitalize the first letter of sentences and proper nouns',
+                    'Example: Nǐ gēn Wáng Xiǎoyún dōu shì Běijīng Dàxué de xuésheng.'
+                ],
+                examples: []
+            },
+            {
+                title: '6. Syllable-marking Apostrophe',
+                content: 'When pinyin could cause ambiguity, use an apostrophe (\\\' ) to separate syllables:',
+                rules: [
+                    '"xian" can mean "first" (xiān) or "Xi\'an" (xī\'ān)',
+                    '"pi\'ao" (fur coat) is different from "piao" (ticket)',
+                    'Common example: Tiān\'ānmén (Tiananmen) = three syllables'
+                ],
+                examples: [
+                    { pinyin: "Xi'an", hanzi: '西安', meaning: 'Xi\'an city' },
+                    { pinyin: "Tian'anmen", hanzi: '天安门', meaning: 'Tiananmen' }
+                ]
+            }
+        ];
+        
+        // 80 questions: Answers randomized with no more than 2 consecutive identical answer positions.
+        const quizQuestions = [
+            { audio: '八', options: ['bà', 'bā', 'bǎ', 'bá'], hanzi: ['爸', '八', '把', '拔'], answer: 1 },
+            { audio: '拔', options: ['bá', 'bà', 'bǎ', 'bā'], hanzi: ['拔', '爸', '把', '八'], answer: 0 },
+            { audio: '把', options: ['bà', 'bā', 'bǎ', 'bá'], hanzi: ['爸', '八', '把', '拔'], answer: 2 },
+            { audio: '爸', options: ['bǎ', 'bá', 'bā', 'bà'], hanzi: ['把', '拔', '八', '爸'], answer: 3 },
+            { audio: '趴', options: ['pǎ', 'pā', 'pá', 'pà'], hanzi: ['帕', '趴', '爬', '怕'], answer: 1 },
+            { audio: '爬', options: ['pà', 'pǎ', 'pā', 'pá'], hanzi: ['怕', '帕', '趴', '爬'], answer: 3 },
+            { audio: '怕', options: ['pà', 'pá', 'pǎ', 'pā'], hanzi: ['怕', '爬', '帕', '趴'], answer: 0 },
+            { audio: '波', options: ['pō', 'bō', 'mō', 'fō'], hanzi: ['坡', '波', '摸', '佛'], answer: 1 },
+            { audio: '坡', options: ['mō', 'fō', 'pō', 'bō'], hanzi: ['摸', '佛', '坡', '波'], answer: 2 },
+            { audio: '不', options: ['pù', 'bú', 'pú', 'bù'], hanzi: ['铺', '簿', '菩', '不'], answer: 3 },
+            { audio: '铺', options: ['bù', 'pù', 'bú', 'pú'], hanzi: ['不', '铺', '簿', '菩'], answer: 1 },
+            { audio: '杯', options: ['mēi', 'fēi', 'bēi', 'péi'], hanzi: ['梅', '飞', '杯', '培'], answer: 2 },
+            { audio: '培', options: ['bēi', 'péi', 'mēi', 'fēi'], hanzi: ['杯', '培', '梅', '飞'], answer: 1 },
+            { audio: '包', options: ['māo', 'fāo', 'bāo', 'pāo'], hanzi: ['猫', '刨', '包', '抛'], answer: 2 },
+            { audio: '抛', options: ['pāo', 'bāo', 'fāo', 'māo'], hanzi: ['抛', '包', '刨', '猫'], answer: 0 },
+            { audio: '半', options: ['fàn', 'màn', 'bàn', 'pàn'], hanzi: ['饭', '慢', '半', '判'], answer: 2 },
+            { audio: '判', options: ['pàn', 'bàn', 'fàn', 'màn'], hanzi: ['判', '半', '饭', '慢'], answer: 0 },
+            { audio: '大', options: ['tà', 'dá', 'dà', 'tā'], hanzi: ['塔', '达', '大', '他'], answer: 2 },
+            { audio: '他', options: ['dà', 'tà', 'tā', 'dá'], hanzi: ['大', '塔', '他', '达'], answer: 2 },
+            { audio: '得', options: ['té', 'dé', 'dě', 'tè'], hanzi: ['特', '得', '德', '特'], answer: 1 },
+            { audio: '特', options: ['dé', 'té', 'tè', 'dě'], hanzi: ['得', '特', '特', '德'], answer: 2 },
+            { audio: '低', options: ['tī', 'dī', 'dí', 'tí'], hanzi: ['踢', '低', '迪', '提'], answer: 1 },
+            { audio: '踢', options: ['dī', 'tī', 'dí', 'tí'], hanzi: ['低', '踢', '迪', '提'], answer: 1 },
+            { audio: '东', options: ['tōng', 'dóng', 'dōng', 'tóng'], hanzi: ['通', '动', '东', '同'], answer: 2 },
+            { audio: '通', options: ['dōng', 'tōng', 'tóng', 'dóng'], hanzi: ['东', '通', '同', '动'], answer: 1 },
+            { audio: '带', options: ['tài', 'dài', 'tài', 'dài'], hanzi: ['太', '带', '泰', '代'], answer: 1 },
+            { audio: '太', options: ['dài', 'tài', 'dài', 'tài'], hanzi: ['带', '太', '代', '泰'], answer: 1 },
+            { audio: '哥', options: ['kē', 'gē', 'hē', 'gě'], hanzi: ['科', '哥', '喝', '格'], answer: 1 },
+            { audio: '科', options: ['gē', 'hē', 'gě', 'kē'], hanzi: ['哥', '喝', '格', '科'], answer: 3 },
+            { audio: '喝', options: ['gē', 'kē', 'hē', 'gě'], hanzi: ['哥', '科', '喝', '格'], answer: 2 },
+            { audio: '高', options: ['kào', 'gāo', 'hāo', 'gǎo'], hanzi: ['靠', '高', '好', '稿'], answer: 1 },
+            { audio: '靠', options: ['gāo', 'hāo', 'gǎo', 'kào'], hanzi: ['高', '好', '稿', '靠'], answer: 3 },
+            { audio: '好', options: ['gāo', 'kào', 'hǎo', 'gǎo'], hanzi: ['高', '靠', '好', '稿'], answer: 2 },
+            { audio: '归', options: ['kuī', 'guī', 'huī', 'guí'], hanzi: ['亏', '归', '灰', '规'], answer: 1 },
+            { audio: '亏', options: ['guī', 'kuī', 'huī', 'guí'], hanzi: ['归', '亏', '灰', '规'], answer: 1 },
+            { audio: '灰', options: ['guī', 'kuī', 'huī', 'guí'], hanzi: ['归', '亏', '灰', '规'], answer: 2 },
+            { audio: '干', options: ['gàn', 'kàn', 'hàn', 'gān'], hanzi: ['干', '看', '汉', '甘'], answer: 0 },
+            { audio: '机', options: ['qī', 'xī', 'jī', 'jí'], hanzi: ['七', '西', '机', '急'], answer: 2 },
+            { audio: '七', options: ['jī', 'qī', 'xī', 'jí'], hanzi: ['机', '七', '西', '急'], answer: 1 },
+            { audio: '西', options: ['jī', 'qī', 'xī', 'jí'], hanzi: ['机', '七', '西', '急'], answer: 2 },
+            { audio: '家', options: ['jiā', 'qiā', 'xiā', 'jiá'], hanzi: ['家', '掐', '瞎', '夹'], answer: 0 },
+            { audio: '掐', options: ['jiā', 'qiā', 'xiā', 'jiá'], hanzi: ['家', '掐', '瞎', '夹'], answer: 1 },
+            { audio: '瞎', options: ['jiā', 'qiā', 'xiā', 'jiá'], hanzi: ['家', '掐', '瞎', '夹'], answer: 2 },
+            { audio: '九', options: ['jiǔ', 'qiū', 'xiù', 'jiù'], hanzi: ['九', '秋', '秀', '就'], answer: 0 },
+            { audio: '秋', options: ['jiū', 'qiū', 'xiù', 'jiù'], hanzi: ['九', '秋', '秀', '就'], answer: 1 },
+            { audio: '秀', options: ['jiū', 'qiū', 'xiù', 'jiù'], hanzi: ['九', '秋', '秀', '就'], answer: 2 },
+            { audio: '觉', options: ['qué', 'xué', 'juè', 'jué'], hanzi: ['缺', '学', '觉', '觉'], answer: 3 },
+            { audio: '知', options: ['zhī', 'chī', 'shī', 'rì'], hanzi: ['知', '吃', '诗', '日'], answer: 0 },
+            { audio: '吃', options: ['zhī', 'chī', 'shī', 'rì'], hanzi: ['知', '吃', '诗', '日'], answer: 1 },
+            { audio: '诗', options: ['zhī', 'chī', 'shī', 'rì'], hanzi: ['知', '吃', '诗', '日'], answer: 2 },
+            { audio: '日', options: ['zhī', 'chī', 'shī', 'rì'], hanzi: ['知', '吃', '诗', '日'], answer: 3 },
+            { audio: '中', options: ['chōng', 'zhōng', 'shōng', 'rōng'], hanzi: ['冲', '中', '冲', '融'], answer: 1 },
+            { audio: '冲', options: ['zhōng', 'chōng', 'shōng', 'rōng'], hanzi: ['中', '冲', '冲', '融'], answer: 1 },
+            { audio: '山', options: ['zhān', 'chān', 'shān', 'rān'], hanzi: ['沾', '掺', '山', '然'], answer: 2 },
+            { audio: '让', options: ['zhàng', 'chàng', 'shàng', 'ràng'], hanzi: ['帐', '唱', '上', '让'], answer: 3 },
+            { audio: '你好', options: ['nǐ hǎo', 'nǐ hào', 'lǐ hǎo', 'nǐ hāo'], hanzi: ['你好', '你号', '李好', '你蒿'], answer: 0 },
+            { audio: '谢谢', options: ['xièxiè', 'xiēxie', 'xièxie', 'xiéxie'], hanzi: ['谢谢', '些些', '谢谢', '斜斜'], answer: 2 },
+            { audio: '再见', options: ['zàiqiàn', 'zhàijiàn', 'zàijiān', 'zàijiàn'], hanzi: ['在欠', '债见', '在间', '再见'], answer: 3 },
+            { audio: '朋友', options: ['péngyòu', 'péngyǒu', 'péngyou', 'béngyou'], hanzi: ['朋友', '朋友', '朋友', '崩友'], answer: 2 },
+            { audio: '学习', options: ['xuéshí', 'xuéxí', 'xuéqí', 'xüéxí'], hanzi: ['学时', '学习', '学期', '学习'], answer: 1 },
+            { audio: '吃饭', options: ['qīfàn', 'chīfǎn', 'chīfàn', 'cīfàn'], hanzi: ['七饭', '吃反', '吃饭', '刺饭'], answer: 2 },
+            { audio: '睡觉', options: ['shuìqiào', 'suìjiào', 'shuìjiāo', 'shuìjiào'], hanzi: ['睡俏', '岁觉', '睡交', '睡觉'], answer: 3 },
+            { audio: '工作', options: ['gōngzuò', 'gōngzhùo', 'gōnzuò', 'gòngzuò'], hanzi: ['工作', '工卓', '工坐', '共作'], answer: 0 },
+            { audio: '电话', options: ['tiànhuà', 'diànhuà', 'diànhùa', 'diānhuà'], hanzi: ['天话', '电话', '电话', '颠话'], answer: 1 },
+            { audio: '医生', options: ['yīsēng', 'yīshēn', 'yīshèng', 'yīshēng'], hanzi: ['医僧', '医身', '一生', '医生'], answer: 3 },
+            { audio: '明天', options: ['míngtiān', 'míngtián', 'míngtiàn', 'míngtiāng'], hanzi: ['明天', '明田', '明甜', '明汤'], answer: 0 },
+            { audio: '回家', options: ['huíjià', 'huíjiǎ', 'huíjiā', 'huíjiá'], hanzi: ['回架', '回假', '回家', '回夹'], answer: 2 },
+            { audio: '吃饭了吗', options: ['chīfànlema', 'chīfànlema', 'chīfànlema', 'chīfànlema'], hanzi: ['吃反了吗', '吃番了吗', '吃饭了吗', '吃范了吗'], answer: 2 },
+            { audio: '很高兴', options: ['hěn gāoxìng', 'hěn gāoxīng', 'hěn gāoxìng', 'hěn gāoxìng'], hanzi: ['很高星', '很高兴', '很高形', '很高行'], answer: 1 },
+            { audio: '今天', options: ['jīntián', 'jīntiàn', 'jīntiāng', 'jīntiān'], hanzi: ['今田', '今甜', '今汤', '今天'], answer: 3 },
+            { audio: '早上好', options: ['zǎoshang hào', 'zǎoshang hǎo', 'zǎoshang hāo', 'zǎoshang hǎo'], hanzi: ['早上号', '早上好', '早上蒿', '早商好'], answer: 1 },
+            { audio: '晚安', options: ['wǎnān', 'wǎnàn', 'wǎnán', 'wǎnāng'], hanzi: ['晚安', '晚案', '晚南', '晚昂'], answer: 0 },
+            { audio: '多少钱', options: ['duōshǎo qiàn', 'duōshǎo qián', 'duōshǎo qián', 'duōshǎo qián'], hanzi: ['多少欠', '多少钱', '多稍钱', '多勺钱'], answer: 1 },
+            { audio: '我爱你', options: ['wǒ ài nì', 'wǒ ài ní', 'wǒ ài nǐ', 'wǒ ài nǐ'], hanzi: ['我爱逆', '我爱泥', '我爱你', '握爱你'], answer: 2 },
+            { audio: '没问题', options: ['méi wèntì', 'méi wèntí', 'méi wèntí', 'méi wèntí'], hanzi: ['没问体', '没问题', '眉问题', '每问题'], answer: 1 },
+            { audio: '机', options: ['jí', 'jī', 'qī', 'xī'], hanzi: ['急', '机', '七', '西'], answer: 1 },
+            { audio: '知', options: ['chī', 'shī', 'zhī', 'rì'], hanzi: ['吃', '诗', '知', '日'], answer: 2 },
+            { audio: '中', options: ['rōng', 'shōng', 'chōng', 'zhōng'], hanzi: ['融', '冲', '冲', '中'], answer: 3 },
+            { audio: '医生', options: ['yīshēn', 'yīshēng', 'yīsēng', 'yīshèng'], hanzi: ['医身', '医生', '医僧', '一生'], answer: 1 },
+            { audio: '再见', options: ['zàijiàn', 'zàiqiàn', 'zhàijiàn', 'zàijiān'], hanzi: ['再见', '在欠', '债见', '在间'], answer: 0 }
+        ];
+        
+        // ===== Functions =====
+        let currentQuestion = 0;
+        let score = { correct: 0, wrong: 0 };
+        let answered = false;
+        let wrongQuestions = [];
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.cover-page, .section-page').forEach(el => {
+                el.classList.remove('active');
+                el.style.display = 'none';
+            });
+            
+            const section = document.getElementById(sectionId);
+            if (sectionId === 'cover') {
+                section.style.display = 'flex';
+            } else {
+                section.style.display = 'block';
+                section.classList.add('active');
+            }
+            
+            if (sectionId === 'part3') {
+                currentQuestion = 0;
+                score = { correct: 0, wrong: 0 };
+                wrongQuestions = [];
+                renderQuiz();
+            }
+        }
+        
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.32;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        }
+        
+        function createPhoneticCard(item) {
+            const card = document.createElement('div');
+            card.className = 'phonetic-card';
+            card.innerHTML = `
+                <div class="phonetic-char">${item.pinyin}</div>
+                <div class="phonetic-hint">${item.hint}</div>
+                <div class="phonetic-example">${item.example}</div>
+                <div class="phonetic-meaning">${item.meaning}</div>
+            `;
+            return card;
+        }
+        
+        function renderPhonetics() {
+            const initialsGrid = document.getElementById('initials-grid');
+            const simpleGrid = document.getElementById('simple-finals-grid');
+            const compoundGrid = document.getElementById('compound-finals-grid');
+            const nasalGrid = document.getElementById('nasal-finals-grid');
+            
+            initials.forEach(item => initialsGrid.appendChild(createPhoneticCard(item)));
+            simpleFinals.forEach(item => simpleGrid.appendChild(createPhoneticCard(item)));
+            compoundFinals.forEach(item => compoundGrid.appendChild(createPhoneticCard(item)));
+            nasalFinals.forEach(item => nasalGrid.appendChild(createPhoneticCard(item)));
+        }
+        
+        function renderRules() {
+            const container = document.getElementById('rules-content');
+            
+            spellingRules.forEach(rule => {
+                const card = document.createElement('div');
+                card.className = 'rule-card';
+                
+                let html = `
+                    <h3 class="rule-title">📌 ${rule.title}</h3>
+                    <p class="rule-content">${rule.content}</p>
+                `;
+                
+                if (rule.rules && rule.rules.length > 0) {
+                    html += '<ul style="margin: 1rem 0; padding-left: 1.5rem; color: var(--text-secondary);">';
+                    rule.rules.forEach(r => {
+                        html += `<li style="margin-bottom: 0.5rem;">${r}</li>`;
+                    });
+                    html += '</ul>';
+                }
+                
+                if (rule.table) {
+                    html += `
+                        <table class="rule-table">
+                            <tr>
+                                <th>Starting sound</th>
+                                <th>Rule</th>
+                                <th>Examples</th>
+                            </tr>
+                    `;
+                    rule.table.forEach(row => {
+                        html += `
+                            <tr>
+                                <td><strong>${row.start}</strong></td>
+                                <td>${row.rule}</td>
+                                <td>${row.examples}</td>
+                            </tr>
+                        `;
+                    });
+                    html += '</table>';
+                }
+                
+                if (rule.examples && rule.examples.length > 0) {
+                    html += '<div class="rule-examples">';
+                    rule.examples.forEach(ex => {
+                        html += `
+                            <div class="rule-example">
+                                <span class="rule-pinyin">${ex.pinyin}</span>
+                                <span class="rule-hanzi">${ex.hanzi}</span>
+                                <span class="rule-meaning">${ex.meaning}</span>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                }
+                
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+        }
+        
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            
+            if (currentQuestion >= quizQuestions.length) {
+                const percentage = Math.round((score.correct / quizQuestions.length) * 100);
+                let message = '';
+                if (percentage >= 90) message = 'Excellent! You are a Pinyin Master!';
+                else if (percentage >= 70) message = 'Great job! Keep practicing!';
+                else if (percentage >= 50) message = 'Not bad, more practice needed!';
+                else message = 'You need more practice. Keep going!';
+                
+                let wrongListHtml = '';
+                if (wrongQuestions.length === 0) {
+                    wrongListHtml = '<li>No wrong questions!</li>';
+                } else {
+                    wrongQuestions.forEach(qIndex => {
+                        const q = quizQuestions[qIndex];
+                        wrongListHtml += `
+                            <li class="wrong-item">
+                                Question ${qIndex + 1}: Audio "${q.audio}" - Correct: ${q.options[q.answer]} (${q.hanzi[q.answer]})
+                                <button onclick="goToQuestion(${qIndex})">Review</button>
+                            </li>
+                        `;
+                    });
+                }
+                
+                container.innerHTML = `
+                    <div class="quiz-card">
+                        <div class="quiz-result">
+                            <div class="result-score">${percentage}%</div>
+                            <div class="result-text">${message}</div>
+                            <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                                Correct: ${score.correct} / Wrong: ${score.wrong}
+                            </p>
+                            <div class="wrong-questions">
+                                <h3>Wrong Questions</h3>
+                                <ul class="wrong-list">${wrongListHtml}</ul>
+                            </div>
+                            <button class="quiz-nav-btn primary" onclick="resetQuiz()">Start Over</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const q = quizQuestions[currentQuestion];
+            answered = false;
+            
+            // Generate question number navigator
+            let navigatorHtml = '<div class="question-navigator">';
+            for (let i = 0; i < quizQuestions.length; i++) {
+                navigatorHtml += `<button class="question-btn ${i === currentQuestion ? 'current' : ''}" onclick="goToQuestion(${i})">${i+1}</button>`;
+            }
+            navigatorHtml += '</div>';
+            
+            // Generate previous/next buttons
+            let navButtons = '<div class="quiz-nav" id="quiz-nav">';
+            if (currentQuestion > 0) {
+                navButtons += `<button class="quiz-nav-btn secondary" onclick="previousQuestion()">← Previous Question</button>`;
+            }
+            if (currentQuestion < quizQuestions.length - 1) {
+                navButtons += `<button class="quiz-nav-btn primary" onclick="nextQuestion()">Next Question →</button>`;
+            }
+            navButtons += '</div>';
+            
+            container.innerHTML = `
+                <div class="quiz-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(currentQuestion + 1) / quizQuestions.length * 100}%"></div>
+                    </div>
+                    <div class="progress-text">${currentQuestion + 1} / ${quizQuestions.length}</div>
+                    <div class="score-display">
+                        <span class="score-correct">✓ ${score.correct}</span> | 
+                        <span class="score-wrong">✗ ${score.wrong}</span>
+                    </div>
+                </div>
+                
+                ${navigatorHtml}
+                
+                <div class="quiz-card">
+                    <div class="quiz-number">Question ${currentQuestion + 1}</div>
+                    <p class="quiz-instruction">Listen to the Chinese character(s) and select the correct answer</p>
+                    
+                    <button class="play-btn" onclick="speak('${q.audio}')">🔊</button>
+                    
+                    <div class="quiz-options">
+                        ${q.options.map((opt, i) => `
+                            <div class="quiz-option" data-index="${i}" onclick="selectAnswer(${i})">
+                                ${opt}
+                                <span class="option-hanzi">${q.hanzi[i]}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div id="feedback"></div>
+                    
+                    ${navButtons}
+                </div>
+            `;
+            
+            setTimeout(() => speak(q.audio), 500);
+        }
+        
+        function selectAnswer(index) {
+            if (answered) return;
+            answered = true;
+            
+            const q = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            const feedback = document.getElementById('feedback');
+            
+            options.forEach(opt => opt.classList.add('disabled'));
+            options[index].classList.add('selected');
+            
+            if (index === q.answer) {
+                options[index].classList.add('correct');
+                feedback.innerHTML = '<div class="quiz-feedback correct">✓ Correct!</div>';
+                score.correct++;
+            } else {
+                options[index].classList.add('wrong');
+                options[q.answer].classList.add('correct');
+                feedback.innerHTML = `<div class="quiz-feedback wrong">✗ Correct answer: ${q.options[q.answer]} (${q.hanzi[q.answer]})</div>`;
+                score.wrong++;
+                if (!wrongQuestions.includes(currentQuestion)) wrongQuestions.push(currentQuestion);
+            }
+            
+            // Re-render navigation buttons after answering
+            let navButtons = '<div class="quiz-nav" id="quiz-nav">';
+            if (currentQuestion > 0) {
+                navButtons += `<button class="quiz-nav-btn secondary" onclick="previousQuestion()">← Previous Question</button>`;
+            }
+            if (currentQuestion < quizQuestions.length - 1) {
+                navButtons += `<button class="quiz-nav-btn primary" onclick="nextQuestion()">Next Question →</button>`;
+            }
+            navButtons += '</div>';
+            document.getElementById('quiz-nav').outerHTML = navButtons;
+        }
+        
+        function nextQuestion() {
+            if (currentQuestion < quizQuestions.length - 1) {
+                currentQuestion++;
+                renderQuiz();
+            }
+        }
+        
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuiz();
+            }
+        }
+        
+        function goToQuestion(index) {
+            currentQuestion = index;
+            answered = false; // Allow answering again after jumping
+            renderQuiz();
+        }
+        
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = { correct: 0, wrong: 0 };
+            wrongQuestions = [];
+            renderQuiz();
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('cover').style.display = 'flex';
+            renderPhonetics();
+            renderRules();
+        });
+    </script>
+</body>
+</html>
